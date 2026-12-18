@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
+import 'about_page.dart';
+import 'help_page.dart';
 import 'mahasiswa_login_page.dart';
 import 'order_history_page.dart';
-import 'staff_access_page.dart';
+import 'staff_login_page.dart';
 import 'services/auth_service.dart';
 
 class ProfilePage extends StatefulWidget {
@@ -14,8 +16,7 @@ class ProfilePage extends StatefulWidget {
 
 class _ProfilePageState extends State<ProfilePage> {
   static const Color purple = Color(0xFF8061C9);
-  static const Color darkPurple = Color(0xFF40305F);
-  static const Color background = Color(0xFFFAF8FF);
+  static const Color background = Color(0xFFFCFCFC);
 
   Map<String, dynamic>? user;
   bool isLoading = true;
@@ -153,73 +154,75 @@ class _ProfilePageState extends State<ProfilePage> {
       backgroundColor: background,
       appBar: AppBar(
         title: const Text(
-          'Profil',
-          style: TextStyle(color: darkPurple, fontWeight: FontWeight.bold),
+          'Profil CanteenGo',
+          style: TextStyle(color: Colors.black87, fontWeight: FontWeight.w600),
         ),
-        backgroundColor: background,
+        backgroundColor: const Color(0xFFFCFCFC),
         elevation: 0,
-        iconTheme: const IconThemeData(color: darkPurple),
+        iconTheme: const IconThemeData(color: Colors.black87),
       ),
       body: isLoading
           ? const Center(child: CircularProgressIndicator(color: purple))
           : ListView(
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.fromLTRB(14, 8, 14, 20),
               children: [
                 Container(
-                  padding: const EdgeInsets.all(22),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 14,
+                  ),
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFFE9DFFF), Color(0xFFFFEAF3)],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    borderRadius: BorderRadius.circular(22),
+                    color: const Color(0xFFF2E8FC),
+                    borderRadius: BorderRadius.circular(14),
                   ),
                   child: Column(
                     children: [
-                      const CircleAvatar(
-                        radius: 36,
-                        backgroundColor: Colors.white,
-                        child: Icon(
-                          Icons.person_rounded,
-                          size: 42,
-                          color: purple,
-                        ),
+                      const Icon(
+                        Icons.person_outline_rounded,
+                        size: 32,
+                        color: purple,
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 8),
                       Text(
                         isLoggedIn ? getUserName() : 'Mahasiswa',
                         textAlign: TextAlign.center,
                         style: const TextStyle(
-                          fontSize: 21,
-                          fontWeight: FontWeight.bold,
-                          color: darkPurple,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.black87,
                         ),
                       ),
-                      const SizedBox(height: 5),
+                      const SizedBox(height: 4),
                       Text(
                         isLoggedIn
                             ? getUserEmail()
                             : 'Login untuk mengakses akunmu',
                         textAlign: TextAlign.center,
-                        style: const TextStyle(color: darkPurple),
+                        style: const TextStyle(
+                          color: Color(0xFF66616B),
+                          fontSize: 12,
+                        ),
                       ),
-                      const SizedBox(height: 12),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 6,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.8),
+                      const SizedBox(height: 8),
+                      Material(
+                        color: const Color(0xFFE5D2F8),
+                        borderRadius: BorderRadius.circular(20),
+                        child: InkWell(
+                          onTap: isLoggedIn ? null : openStudentLogin,
                           borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Text(
-                          isLoggedIn ? 'Akun Mahasiswa' : 'Belum Login',
-                          style: const TextStyle(
-                            color: purple,
-                            fontWeight: FontWeight.w600,
-                            fontSize: 12,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
+                            child: Text(
+                              isLoggedIn ? 'Akun Mahasiswa' : 'Belum Login',
+                              style: const TextStyle(
+                                color: purple,
+                                fontWeight: FontWeight.w600,
+                                fontSize: 12,
+                              ),
+                            ),
                           ),
                         ),
                       ),
@@ -227,13 +230,13 @@ class _ProfilePageState extends State<ProfilePage> {
                   ),
                 ),
 
-                const SizedBox(height: 22),
+                const SizedBox(height: 12),
 
                 if (!isLoggedIn)
                   _menuItem(
                     icon: Icons.login_rounded,
                     title: 'Login Mahasiswa',
-                    subtitle: 'Masuk untuk melanjutkan pesanan',
+                    subtitle: 'Khusus akun mahasiswa untuk memesan makanan.',
                     onTap: openStudentLogin,
                   )
                 else
@@ -245,30 +248,31 @@ class _ProfilePageState extends State<ProfilePage> {
                   ),
 
                 _menuItem(
+                  icon: Icons.verified_user_outlined,
+                  title: 'Login Pengelola & Admin',
+                  subtitle:
+                      'Khusus akun pengelola kantin dan administrator sistem.',
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const StaffLoginPage()),
+                    );
+                  },
+                ),
+
+                _menuItem(
                   icon: Icons.receipt_long_rounded,
                   title: 'Riwayat Pesanan',
-                  subtitle: 'Lihat pesanan sebelumnya',
                   onTap: openOrderHistory,
                 ),
 
                 _menuItem(
                   icon: Icons.help_outline_rounded,
                   title: 'Bantuan',
-                  subtitle: 'Informasi penggunaan aplikasi',
                   onTap: () {
-                    showAboutDialog(
-                      context: context,
-                      applicationName: 'CanteenGo',
-                      applicationVersion: '1.0.0',
-                      children: const [
-                        Text('Pesan Makanan, Tanpa Antre!'),
-                        SizedBox(height: 8),
-                        Text(
-                          'CanteenGo memudahkan mahasiswa '
-                          'memesan makanan kantin kampus '
-                          'tanpa harus mengantre lama.',
-                        ),
-                      ],
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const HelpPage()),
                     );
                   },
                 ),
@@ -276,15 +280,10 @@ class _ProfilePageState extends State<ProfilePage> {
                 _menuItem(
                   icon: Icons.info_outline_rounded,
                   title: 'Tentang Aplikasi',
-                  subtitle: 'Mudah • Cepat • Efisien',
                   onTap: () {
-                    showAboutDialog(
-                      context: context,
-                      applicationName: 'CanteenGo',
-                      applicationVersion: '1.0.0',
-                      children: const [
-                        Text('Aplikasi pemesanan makanan kantin kampus.'),
-                      ],
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const AboutPage()),
                     );
                   },
                 ),
@@ -299,35 +298,7 @@ class _ProfilePageState extends State<ProfilePage> {
                   ),
                 ],
 
-                const SizedBox(height: 18),
-
-                const Text(
-                  'AKSES KHUSUS',
-                  style: TextStyle(
-                    color: purple,
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 1,
-                  ),
-                ),
-
-                const SizedBox(height: 10),
-
-                _menuItem(
-                  icon: Icons.admin_panel_settings_rounded,
-                  title: 'Akses Pengelola & Admin',
-                  subtitle: 'Login khusus petugas sistem',
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const StaffAccessPage(),
-                      ),
-                    );
-                  },
-                ),
-
-                const SizedBox(height: 20),
+                const SizedBox(height: 8),
 
                 const Center(
                   child: Text(
@@ -343,32 +314,40 @@ class _ProfilePageState extends State<ProfilePage> {
   static Widget _menuItem({
     required IconData icon,
     required String title,
-    required String subtitle,
+    String? subtitle,
     required VoidCallback onTap,
   }) {
     return Card(
-      color: Colors.white,
+      color: const Color(0xFFFCFCFC),
       elevation: 0,
       margin: const EdgeInsets.only(bottom: 12),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(17),
-        side: const BorderSide(color: Color(0xFFEDE6F7)),
+        borderRadius: BorderRadius.circular(13),
+        side: const BorderSide(color: Color(0xFFE0E0E0)),
       ),
       child: ListTile(
-        contentPadding: const EdgeInsets.all(15),
-        leading: CircleAvatar(
-          backgroundColor: const Color(0xFFF0EBFF),
-          child: Icon(icon, color: purple),
-        ),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        minLeadingWidth: 18,
+        leading: Icon(icon, color: purple, size: 20),
         title: Text(
           title,
           style: const TextStyle(
-            fontWeight: FontWeight.bold,
-            color: darkPurple,
+            fontWeight: FontWeight.w600,
+            color: Colors.black87,
+            fontSize: 15,
           ),
         ),
-        subtitle: Text(subtitle),
-        trailing: const Icon(Icons.chevron_right_rounded, color: purple),
+        subtitle: subtitle == null
+            ? null
+            : Text(
+                subtitle,
+                style: const TextStyle(color: Color(0xFF66616B), fontSize: 12),
+              ),
+        trailing: const Icon(
+          Icons.chevron_right_rounded,
+          color: Colors.black87,
+          size: 20,
+        ),
         onTap: onTap,
       ),
     );

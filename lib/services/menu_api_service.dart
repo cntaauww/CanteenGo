@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
+import 'package:image_picker/image_picker.dart';
 
 import '../config/api_config.dart';
 import 'auth_service.dart';
@@ -38,15 +39,15 @@ class MenuApiService {
   Future<Map<String, dynamic>> createMenu({
     required int canteenNumber,
     required Map<String, dynamic> menu,
+    XFile? photo,
   }) async {
     final headers = await _managementHeaders();
-    final response = await http
-        .post(
-          Uri.parse('${ApiConfig.baseUrl}/menus'),
-          headers: headers,
-          body: jsonEncode(_toApiPayload(menu, canteenNumber)),
-        )
-        .timeout(const Duration(seconds: 15));
+    final response = await _sendMultipart(
+      uri: Uri.parse('${ApiConfig.baseUrl}/menus'),
+      headers: headers,
+      fields: _toApiPayload(menu, canteenNumber),
+      photo: photo,
+    );
 
     return _handleResponse(response);
   }
@@ -55,26 +56,67 @@ class MenuApiService {
     required int id,
     required int canteenNumber,
     required Map<String, dynamic> menu,
+    XFile? photo,
   }) async {
     final headers = await _managementHeaders();
-    final response = await http
-        .put(
-          Uri.parse('${ApiConfig.baseUrl}/menus/$id'),
-          headers: headers,
-          body: jsonEncode(_toApiPayload(menu, canteenNumber)),
-        )
-        .timeout(const Duration(seconds: 15));
+    final uri = Uri.parse('${ApiConfig.baseUrl}/menus/$id');
+    final payload = _toApiPayload(menu, canteenNumber);
+    final response = photo == null
+        ? await http
+              .put(
+                uri,
+                headers: {...headers, 'Content-Type': 'application/json'},
+                body: jsonEncode(payload),
+              )
+              .timeout(const Duration(seconds: 15))
+        : await _sendMultipart(
+            uri: uri,
+            headers: headers,
+            fields: payload,
+            photo: photo,
+            method: 'PUT',
+          );
 
     return _handleResponse(response);
+  }
+
+  Future<http.Response> _sendMultipart({
+    required Uri uri,
+    required Map<String, String> headers,
+    required Map<String, dynamic> fields,
+    required XFile? photo,
+    String? method,
+  }) async {
+    final request = http.MultipartRequest('POST', uri)..headers.addAll(headers);
+    request.fields.addAll(
+      fields.map((key, value) => MapEntry(key, value?.toString() ?? '')),
+    );
+
+    if (method != null) {
+      request.fields['_method'] = method;
+    }
+
+    if (photo != null) {
+      request.files.add(
+        http.MultipartFile.fromBytes(
+          'foto',
+          await photo.readAsBytes(),
+          filename: photo.name,
+        ),
+      );
+    }
+
+    final streamedResponse = await request.send().timeout(
+      const Duration(seconds: 15),
+    );
+    return http.Response.fromStream(streamedResponse)
+        .timeout(const Duration(seconds: 15));
   }
 
   Future<void> deleteMenu(int id) async {
     final headers = await _managementHeaders();
     final response = await http
-        .delete(
-          Uri.parse('${ApiConfig.baseUrl}/menus/$id'),
-          headers: headers,
-        )
+        .delete(Uri.parse('${ApiConfig.baseUrl}/menus/$id'), headers: headers)
         .timeout(const Duration(seconds: 15));
 
     await _handleResponse(response);
@@ -87,11 +129,7 @@ class MenuApiService {
       throw Exception('Silakan login kembali sebagai PK untuk mengelola menu.');
     }
 
-    return {
-      'Accept': 'application/json',
-      'Content-Type': 'application/json',
-      'Authorization': 'Bearer $token',
-    };
+    return {'Accept': 'application/json', 'Authorization': 'Bearer $token'};
   }
 
   Map<String, dynamic> _toApiPayload(
@@ -104,7 +142,7 @@ class MenuApiService {
     return {
       'nomor_kantin': canteenNumber,
       'nama_menu': (menu['name'] ?? menu['nama_menu'] ?? '').toString(),
-      'deskripsi': menu['deskripsi']?.toString(),
+      'deskripsi': (menu['description'] ?? menu['deskripsi'])?.toString() ?? '',
       'harga': rawPrice is num
           ? rawPrice
           : double.tryParse(rawPrice.toString()) ?? 0,

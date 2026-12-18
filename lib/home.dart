@@ -743,17 +743,25 @@ class _HomePageState extends State<HomePage> {
           ClipRRect(
             borderRadius: BorderRadius.circular(18),
 
-            child: imagePath.isEmpty
+            child:
+                imagePath.startsWith('http://') ||
+                    imagePath.startsWith('https://')
+                ? Image.network(
+                    imagePath,
+                    width: 100,
+                    height: 105,
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stackTrace) {
+                      return _imageFallback(iconText);
+                    },
+                  )
+                : imagePath.isEmpty
                 ? _imageFallback(iconText)
                 : Image.asset(
                     imagePath,
-
                     width: 100,
-
                     height: 105,
-
                     fit: BoxFit.cover,
-
                     errorBuilder: (context, error, stackTrace) {
                       return _imageFallback(iconText);
                     },
@@ -779,6 +787,16 @@ class _HomePageState extends State<HomePage> {
                     color: darkPurple,
                   ),
                 ),
+
+                if ((menu['description']?.toString() ?? '').isNotEmpty) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    menu['description'].toString(),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 11, color: Colors.black54),
+                  ),
+                ],
 
                 const SizedBox(height: 8),
 

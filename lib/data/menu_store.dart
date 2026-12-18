@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
+import 'package:image_picker/image_picker.dart';
 
+import '../config/api_config.dart';
 import '../services/menu_api_service.dart';
 
 class MenuStore extends ChangeNotifier {
@@ -194,6 +196,19 @@ class MenuStore extends ChangeNotifier {
     return value?.toString().trim().toLowerCase() ?? '';
   }
 
+  String? _serverImageUrl(dynamic value) {
+    final photo = value?.toString().trim() ?? '';
+    if (photo.isEmpty) return null;
+
+    final uri = Uri.tryParse(photo);
+    if (uri != null && uri.hasScheme) return photo;
+
+    final storagePath = photo.startsWith('/storage/')
+        ? photo
+        : '/storage/$photo';
+    return Uri.parse(ApiConfig.baseUrl).resolve(storagePath).toString();
+  }
+
   /// Memuat menu Laravel tanpa menghilangkan gambar dan ikon lokal.
   ///
   /// Menu lokal yang cocok diperbarui datanya. Menu dari server yang belum
@@ -240,6 +255,14 @@ class MenuStore extends ChangeNotifier {
             'price': price,
             'stock': stock,
             'available': available,
+            'description':
+                serverMenu['deskripsi']?.toString() ??
+                localMenus[index]['description'] ??
+                '',
+            'image':
+                _serverImageUrl(serverMenu['foto']) ??
+                localMenus[index]['image'] ??
+                '',
             'serverId': serverId,
           };
         } else {
@@ -249,12 +272,15 @@ class MenuStore extends ChangeNotifier {
             'price': price,
             'stock': stock,
             'available': available,
+            'description': serverMenu['deskripsi']?.toString() ?? '',
             'icon': canteenId == 'nasi'
                 ? '🍚'
                 : canteenId == 'minuman'
                 ? '🥤'
                 : '🍜',
-            'image': canteenId == 'bakso' ? 'assets/images/bakso.jpg' : '',
+            'image':
+                _serverImageUrl(serverMenu['foto']) ??
+                (canteenId == 'bakso' ? 'assets/images/bakso.jpg' : ''),
             'serverId': serverId,
           });
         }
@@ -295,7 +321,11 @@ class MenuStore extends ChangeNotifier {
   }
 
   /// Menambahkan menu ke Laravel sebelum memperbarui daftar lokal.
-  Future<void> addMenu(String canteenId, Map<String, dynamic> menu) async {
+  Future<void> addMenu(
+    String canteenId,
+    Map<String, dynamic> menu, {
+    XFile? photo,
+  }) async {
     final canteenNumber = _canteenNumbers[canteenId];
 
     if (canteenNumber == null) {
@@ -305,6 +335,7 @@ class MenuStore extends ChangeNotifier {
     final result = await _menuApiService.createMenu(
       canteenNumber: canteenNumber,
       menu: menu,
+      photo: photo,
     );
 
     final serverMenu = result['data'];
@@ -324,6 +355,10 @@ class MenuStore extends ChangeNotifier {
     savedMenu['available'] = _toBool(
       serverMenu['tersedia'] ?? savedMenu['available'],
     );
+    savedMenu['description'] =
+        serverMenu['deskripsi']?.toString() ?? savedMenu['description'] ?? '';
+    savedMenu['image'] =
+        _serverImageUrl(serverMenu['foto']) ?? savedMenu['image'] ?? '';
 
     final list = _menus.putIfAbsent(canteenId, () => []);
     list.add(savedMenu);
@@ -337,8 +372,9 @@ class MenuStore extends ChangeNotifier {
   Future<void> updateMenu(
     String canteenId,
     int index,
-    Map<String, dynamic> updatedMenu,
-  ) async {
+    Map<String, dynamic> updatedMenu, {
+    XFile? photo,
+  }) async {
     final list = _menus[canteenId];
 
     if (list == null || index < 0 || index >= list.length) {
@@ -356,17 +392,34 @@ class MenuStore extends ChangeNotifier {
     final serverId = currentMenu['serverId'];
 
     if (serverId != null && _toInt(serverId) > 0) {
-      await _menuApiService.updateMenu(
+      final result = await _menuApiService.updateMenu(
         id: _toInt(serverId),
         canteenNumber: canteenNumber,
         menu: payload,
+        photo: photo,
       );
 
+      final serverMenu = result['data'];
+      if (serverMenu is! Map) {
+        throw Exception('Respons menu dari Laravel tidak valid.');
+      }
+
       payload['serverId'] = _toInt(serverId);
+      payload['name'] = serverMenu['nama_menu']?.toString() ?? payload['name'];
+      payload['price'] = _toInt(serverMenu['harga'] ?? payload['price']);
+      payload['stock'] = _toInt(serverMenu['stok'] ?? payload['stock']);
+      payload['available'] = _toBool(
+        serverMenu['tersedia'] ?? payload['available'],
+      );
+      payload['description'] =
+          serverMenu['deskripsi']?.toString() ?? payload['description'] ?? '';
+      payload['image'] =
+          _serverImageUrl(serverMenu['foto']) ?? payload['image'] ?? '';
     } else {
       final result = await _menuApiService.createMenu(
         canteenNumber: canteenNumber,
         menu: payload,
+        photo: photo,
       );
 
       final serverMenu = result['data'];
@@ -379,6 +432,7 @@ class MenuStore extends ChangeNotifier {
     }
 
     list[index] = {...currentMenu, ...payload};
+    list[index]['description'] = list[index]['description']?.toString() ?? '';
 
     notifyListeners();
   }

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../data/menu_store.dart';
 
@@ -603,6 +605,72 @@ class _PengelolaDashboardPageState extends State<PengelolaDashboardPage> {
     );
   }
 
+  Widget _menuPhoto(
+    String path, {
+    required double width,
+    required double height,
+  }) {
+    final iconSize = (width < height ? width : height) * 0.5;
+    final fallback = Container(
+      width: width,
+      height: height,
+      decoration: BoxDecoration(
+        color: const Color(0xFFE9DDF8),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Icon(canteenIcon, color: darkPurple, size: iconSize),
+    );
+
+    Widget image = fallback;
+    if (path.startsWith('http://') || path.startsWith('https://')) {
+      image = Image.network(
+        path,
+        width: width,
+        height: height,
+        fit: BoxFit.cover,
+        errorBuilder: (context, error, stackTrace) => fallback,
+      );
+    } else if (path.isNotEmpty) {
+      image = Image.asset(
+        path,
+        width: width,
+        height: height,
+        fit: BoxFit.cover,
+        errorBuilder: (context, error, stackTrace) => fallback,
+      );
+    }
+
+    return ClipRRect(borderRadius: BorderRadius.circular(16), child: image);
+  }
+
+  Future<(XFile, Uint8List)?> _pickMenuPhoto() async {
+    try {
+      final photo = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        imageQuality: 80,
+        maxWidth: 1600,
+      );
+      if (photo == null) return null;
+
+      final bytes = await photo.readAsBytes();
+      if (bytes.length > 5 * 1024 * 1024) {
+        _showMessage('Ukuran foto maksimal 5 MB.');
+        return null;
+      }
+
+      return (photo, bytes);
+    } on PlatformException catch (error) {
+      _showMessage('Gagal membuka galeri: ${error.message ?? error.code}');
+    } on Exception catch (error) {
+      _showMessage(
+        'Gagal memuat foto: '
+        '${error.toString().replaceFirst('Exception: ', '')}',
+      );
+    }
+
+    return null;
+  }
+
   Widget _menuManagementCard(Map<String, dynamic> menu) {
     final available = menu['available'] == true;
 
@@ -627,18 +695,10 @@ class _PengelolaDashboardPageState extends State<PengelolaDashboardPage> {
         children: [
           Row(
             children: [
-              Container(
+              _menuPhoto(
+                menu['image']?.toString() ?? '',
                 width: 55,
-
                 height: 55,
-
-                decoration: BoxDecoration(
-                  color: const Color(0xFFE9DDF8),
-
-                  borderRadius: BorderRadius.circular(16),
-                ),
-
-                child: Icon(canteenIcon, color: darkPurple, size: 28),
               ),
 
               const SizedBox(width: 13),
@@ -663,6 +723,16 @@ class _PengelolaDashboardPageState extends State<PengelolaDashboardPage> {
                     Text(_formatRupiah(price)),
 
                     const SizedBox(height: 4),
+
+                    if ((menu['description']?.toString() ?? '').isNotEmpty) ...[
+                      Text(
+                        menu['description'].toString(),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: Colors.black54),
+                      ),
+                      const SizedBox(height: 4),
+                    ],
 
                     Text('Stok: $stock'),
                   ],
@@ -736,10 +806,11 @@ class _PengelolaDashboardPageState extends State<PengelolaDashboardPage> {
 
   Future<void> _showAddMenuDialog() async {
     final nameController = TextEditingController();
-
     final priceController = TextEditingController();
-
     final stockController = TextEditingController();
+    final descriptionController = TextEditingController();
+    XFile? selectedPhoto;
+    Uint8List? selectedPhotoBytes;
     var isSaving = false;
 
     await showDialog<void>(
@@ -754,10 +825,61 @@ class _PengelolaDashboardPageState extends State<PengelolaDashboardPage> {
               mainAxisSize: MainAxisSize.min,
 
               children: [
+                if (selectedPhoto == null)
+                  Container(
+                    width: double.infinity,
+                    height: 120,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFE9DDF8),
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: const Icon(
+                      Icons.add_a_photo_outlined,
+                      color: darkPurple,
+                      size: 38,
+                    ),
+                  )
+                else
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(16),
+                    child: Image.memory(
+                      selectedPhotoBytes!,
+                      width: 240,
+                      height: 120,
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                TextButton.icon(
+                  onPressed: isSaving
+                      ? null
+                      : () async {
+                          final selection = await _pickMenuPhoto();
+                          if (selection == null || !dialogContext.mounted) {
+                            return;
+                          }
+
+                          setDialogState(() {
+                            selectedPhoto = selection.$1;
+                            selectedPhotoBytes = selection.$2;
+                          });
+                        },
+                  icon: const Icon(Icons.photo_library_outlined),
+                  label: Text(
+                    selectedPhoto == null ? 'Upload foto menu' : 'Ganti foto',
+                  ),
+                ),
                 TextField(
                   controller: nameController,
 
                   decoration: const InputDecoration(labelText: 'Nama menu'),
+                ),
+
+                TextField(
+                  controller: descriptionController,
+                  maxLines: 2,
+                  decoration: const InputDecoration(
+                    labelText: 'Deskripsi menu',
+                  ),
                 ),
 
                 TextField(
@@ -798,7 +920,8 @@ class _PengelolaDashboardPageState extends State<PengelolaDashboardPage> {
 
                 final stock = int.tryParse(stockController.text.trim());
 
-                if (name.isEmpty ||
+                if (selectedPhoto == null ||
+                    name.isEmpty ||
                     price == null ||
                     price <= 0 ||
                     stock == null ||
@@ -828,10 +951,11 @@ class _PengelolaDashboardPageState extends State<PengelolaDashboardPage> {
                     'name': name,
                     'price': price,
                     'stock': stock,
+                    'description': descriptionController.text.trim(),
                     'available': stock > 0,
                     'icon': '🍽️',
                     'image': '',
-                  });
+                  }, photo: selectedPhoto);
 
                   if (!mounted || !dialogContext.mounted) return;
 
@@ -863,10 +987,9 @@ class _PengelolaDashboardPageState extends State<PengelolaDashboardPage> {
     );
 
     nameController.dispose();
-
     priceController.dispose();
-
     stockController.dispose();
+    descriptionController.dispose();
   }
 
   Future<void> _showEditMenuDialog(Map<String, dynamic> menu) async {
@@ -881,123 +1004,174 @@ class _PengelolaDashboardPageState extends State<PengelolaDashboardPage> {
     final stockController = TextEditingController(
       text: '${menu['stock'] ?? 0}',
     );
+    final descriptionController = TextEditingController(
+      text: menu['description']?.toString() ?? '',
+    );
+    XFile? selectedPhoto;
+    Uint8List? selectedPhotoBytes;
+    var isSaving = false;
 
     await showDialog<void>(
       context: context,
 
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Edit Menu'),
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setDialogState) => AlertDialog(
+          title: const Text('Edit Menu'),
 
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (selectedPhotoBytes != null)
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(16),
+                    child: Image.memory(
+                      selectedPhotoBytes!,
+                      width: double.infinity,
+                      height: 120,
+                      fit: BoxFit.cover,
+                    ),
+                  )
+                else
+                  _menuPhoto(
+                    menu['image']?.toString() ?? '',
+                    width: 240,
+                    height: 120,
+                  ),
+                TextButton.icon(
+                  onPressed: isSaving
+                      ? null
+                      : () async {
+                          final selection = await _pickMenuPhoto();
+                          if (selection == null || !dialogContext.mounted) {
+                            return;
+                          }
 
-            children: [
-              TextField(
-                controller: nameController,
-
-                decoration: const InputDecoration(labelText: 'Nama menu'),
-              ),
-
-              TextField(
-                controller: priceController,
-
-                keyboardType: TextInputType.number,
-
-                decoration: const InputDecoration(labelText: 'Harga'),
-              ),
-
-              TextField(
-                controller: stockController,
-
-                keyboardType: TextInputType.number,
-
-                decoration: const InputDecoration(labelText: 'Jumlah stok'),
-              ),
-            ],
+                          setDialogState(() {
+                            selectedPhoto = selection.$1;
+                            selectedPhotoBytes = selection.$2;
+                          });
+                        },
+                  icon: const Icon(Icons.photo_library_outlined),
+                  label: Text(
+                    selectedPhoto == null
+                        ? 'Ganti foto menu'
+                        : 'Pilih foto lain',
+                  ),
+                ),
+                TextField(
+                  controller: nameController,
+                  decoration: const InputDecoration(labelText: 'Nama menu'),
+                ),
+                TextField(
+                  controller: descriptionController,
+                  maxLines: 2,
+                  decoration: const InputDecoration(
+                    labelText: 'Deskripsi menu',
+                  ),
+                ),
+                TextField(
+                  controller: priceController,
+                  keyboardType: TextInputType.number,
+                  decoration: const InputDecoration(labelText: 'Harga'),
+                ),
+                TextField(
+                  controller: stockController,
+                  keyboardType: TextInputType.number,
+                  decoration: const InputDecoration(labelText: 'Jumlah stok'),
+                ),
+              ],
+            ),
           ),
+
+          actions: [
+            TextButton(
+              onPressed: isSaving ? null : () => Navigator.pop(dialogContext),
+              child: const Text('Batal'),
+            ),
+            ElevatedButton(
+              onPressed: isSaving
+                  ? null
+                  : () async {
+                      final name = nameController.text.trim();
+                      final price = int.tryParse(priceController.text.trim());
+                      final stock = int.tryParse(stockController.text.trim());
+
+                      if (name.isEmpty ||
+                          price == null ||
+                          price <= 0 ||
+                          stock == null ||
+                          stock < 0) {
+                        _showMessage('Data menu belum valid.');
+                        return;
+                      }
+
+                      final duplicate = menus.any(
+                        (item) =>
+                            (item['name'] as String).toLowerCase() ==
+                                name.toLowerCase() &&
+                            item['name'] != menu['name'],
+                      );
+
+                      if (duplicate) {
+                        _showMessage('Nama menu sudah digunakan.');
+                        return;
+                      }
+
+                      final index = _menuIndex(menu);
+                      if (index == -1) {
+                        Navigator.pop(dialogContext);
+                        _showMessage(
+                          'Menu tidak ditemukan. Muat ulang halaman.',
+                        );
+                        return;
+                      }
+
+                      isSaving = true;
+                      setDialogState(() {});
+
+                      try {
+                        await menuStore.updateMenu(widget.canteenId, index, {
+                          ...menu,
+                          'name': name,
+                          'price': price,
+                          'stock': stock,
+                          'description': descriptionController.text.trim(),
+                          'available': stock > 0 && menu['available'] == true,
+                        }, photo: selectedPhoto);
+
+                        if (!mounted || !dialogContext.mounted) return;
+
+                        Navigator.pop(dialogContext);
+                        _showMessage('Menu berhasil diperbarui.');
+                      } catch (error) {
+                        _showMessage(
+                          'Gagal memperbarui menu: '
+                          '${error.toString().replaceFirst('Exception: ', '')}',
+                        );
+
+                        if (dialogContext.mounted) {
+                          setDialogState(() => isSaving = false);
+                        }
+                      }
+                    },
+              child: isSaving
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Text('Simpan Perubahan'),
+            ),
+          ],
         ),
-
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-
-            child: const Text('Batal'),
-          ),
-
-          ElevatedButton(
-            onPressed: () async {
-              final name = nameController.text.trim();
-
-              final price = int.tryParse(priceController.text.trim());
-
-              final stock = int.tryParse(stockController.text.trim());
-
-              if (name.isEmpty ||
-                  price == null ||
-                  price <= 0 ||
-                  stock == null ||
-                  stock < 0) {
-                _showMessage('Data menu belum valid.');
-
-                return;
-              }
-
-              final duplicate = menus.any(
-                (item) =>
-                    (item['name'] as String).toLowerCase() ==
-                        name.toLowerCase() &&
-                    item['name'] != menu['name'],
-              );
-
-              if (duplicate) {
-                _showMessage('Nama menu sudah digunakan.');
-
-                return;
-              }
-
-              final index = _menuIndex(menu);
-
-              if (index == -1) {
-                Navigator.pop(dialogContext);
-
-                _showMessage('Menu tidak ditemukan. Muat ulang halaman.');
-
-                return;
-              }
-
-              try {
-                await menuStore.updateMenu(widget.canteenId, index, {
-                  ...menu,
-                  'name': name,
-                  'price': price,
-                  'stock': stock,
-                  'available': stock > 0 && menu['available'] == true,
-                });
-
-                if (!mounted || !dialogContext.mounted) return;
-
-                Navigator.pop(dialogContext);
-                _showMessage('Menu berhasil diperbarui.');
-              } catch (error) {
-                _showMessage(
-                  'Gagal memperbarui menu: '
-                  '${error.toString().replaceFirst('Exception: ', '')}',
-                );
-              }
-            },
-
-            child: const Text('Simpan Perubahan'),
-          ),
-        ],
       ),
     );
 
     nameController.dispose();
-
     priceController.dispose();
-
     stockController.dispose();
+    descriptionController.dispose();
   }
 
   Future<void> _confirmDeleteMenu(Map<String, dynamic> menu) async {

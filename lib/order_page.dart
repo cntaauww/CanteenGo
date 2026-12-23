@@ -169,7 +169,7 @@ class _OrderPageState extends State<OrderPage> {
 
     if (items.isEmpty && isLoading) {
       return Scaffold(
-        backgroundColor: background,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         appBar: buildAppBar(),
         body: const Center(child: CircularProgressIndicator(color: purple)),
       );
@@ -177,7 +177,7 @@ class _OrderPageState extends State<OrderPage> {
 
     if (items.isEmpty && loadError != null) {
       return Scaffold(
-        backgroundColor: background,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         appBar: buildAppBar(),
         body: Center(
           child: Padding(
@@ -223,7 +223,7 @@ class _OrderPageState extends State<OrderPage> {
     // Keranjang kosong tetap membuka tampilan keranjang, bukan pesanan lama.
     if (items.isEmpty) {
       return Scaffold(
-        backgroundColor: background,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         appBar: buildAppBar(),
         body: buildEmptyCart(),
       );
@@ -236,7 +236,7 @@ class _OrderPageState extends State<OrderPage> {
     );
 
     return Scaffold(
-      backgroundColor: background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: buildAppBar(),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
@@ -326,7 +326,7 @@ class _OrderPageState extends State<OrderPage> {
 
   PreferredSizeWidget buildAppBar() {
     return AppBar(
-      backgroundColor: background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       title: const Text(
@@ -353,7 +353,7 @@ class _OrderPageState extends State<OrderPage> {
     final total = parsePrice(order['total_harga']);
 
     return Scaffold(
-      backgroundColor: background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: buildAppBar(),
       body: ListView(
         padding: const EdgeInsets.all(20),

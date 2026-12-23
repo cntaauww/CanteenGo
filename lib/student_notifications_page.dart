@@ -13,9 +13,6 @@ class StudentNotificationsPage extends StatefulWidget {
 
 class _StudentNotificationsPageState extends State<StudentNotificationsPage> {
   static const Color purple = Color(0xFF8061C9);
-  static const Color darkPurple = Color(0xFF40305F);
-  static const Color background = Color(0xFFFAF8FF);
-
   final StudentOrderNotificationService _notificationService =
       StudentOrderNotificationService.instance;
   bool _isRefreshing = false;
@@ -119,15 +116,13 @@ class _StudentNotificationsPageState extends State<StudentNotificationsPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         title: const Text(
           'Notifikasi Pesanan',
-          style: TextStyle(color: darkPurple, fontWeight: FontWeight.bold),
+          style: TextStyle(fontWeight: FontWeight.bold),
         ),
-        backgroundColor: background,
         surfaceTintColor: Colors.transparent,
-        iconTheme: const IconThemeData(color: darkPurple),
         actions: [
           IconButton(
             onPressed: _isRefreshing ? null : _refresh,
@@ -181,12 +176,12 @@ class _StudentNotificationsPageState extends State<StudentNotificationsPage> {
                       style: const TextStyle(color: Colors.redAccent),
                     ),
                   ),
-                const Padding(
-                  padding: EdgeInsets.only(bottom: 12),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
                   child: Text(
                     'Status terbaru pesananmu',
                     style: TextStyle(
-                      color: darkPurple,
+                      color: Theme.of(context).colorScheme.onSurface,
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
                     ),
@@ -207,6 +202,8 @@ class _StudentNotificationsPageState extends State<StudentNotificationsPage> {
     required String subtitle,
     Widget? action,
   }) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       children: [
@@ -216,8 +213,8 @@ class _StudentNotificationsPageState extends State<StudentNotificationsPage> {
         Center(
           child: Text(
             title,
-            style: const TextStyle(
-              color: darkPurple,
+            style: TextStyle(
+              color: colorScheme.onSurface,
               fontSize: 17,
               fontWeight: FontWeight.bold,
             ),
@@ -229,7 +226,7 @@ class _StudentNotificationsPageState extends State<StudentNotificationsPage> {
           child: Text(
             subtitle,
             textAlign: TextAlign.center,
-            style: const TextStyle(color: Colors.black54),
+            style: TextStyle(color: colorScheme.onSurfaceVariant),
           ),
         ),
         if (action != null) ...[
@@ -241,6 +238,7 @@ class _StudentNotificationsPageState extends State<StudentNotificationsPage> {
   }
 
   Widget _orderNotificationCard(Map<String, dynamic> order) {
+    final colorScheme = Theme.of(context).colorScheme;
     final code = order['kode_pesanan']?.toString() ?? '-';
     final status = order['status_pesanan']?.toString() ?? '';
     final updatedAt = _formatDate(order['updated_at']);
@@ -249,23 +247,23 @@ class _StudentNotificationsPageState extends State<StudentNotificationsPage> {
         : 0;
 
     return Card(
-      color: Colors.white,
+      color: colorScheme.surface,
       elevation: 0,
       margin: const EdgeInsets.only(bottom: 10),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: Color(0xFFEDE6F7)),
+        side: BorderSide(color: colorScheme.outlineVariant),
       ),
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         leading: CircleAvatar(
-          backgroundColor: const Color(0xFFF0EBFF),
+          backgroundColor: colorScheme.secondaryContainer,
           child: Icon(_statusIcon(status), color: purple),
         ),
         title: Text(
           code,
-          style: const TextStyle(
-            color: darkPurple,
+          style: TextStyle(
+            color: colorScheme.onSurface,
             fontWeight: FontWeight.bold,
           ),
         ),

@@ -44,6 +44,7 @@ class _HelpPageState extends State<HelpPage> {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     final filteredQuestions = questions.where((item) {
       final query = _searchQuery.trim().toLowerCase();
       return query.isEmpty ||
@@ -52,22 +53,20 @@ class _HelpPageState extends State<HelpPage> {
     }).toList();
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFCFCFC),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         title: const Text(
           'Pusat Bantuan',
-          style: TextStyle(color: Colors.black87, fontWeight: FontWeight.w600),
+          style: TextStyle(fontWeight: FontWeight.w600),
         ),
-        backgroundColor: const Color(0xFFFCFCFC),
         elevation: 0,
-        iconTheme: const IconThemeData(color: Colors.black87),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(14, 8, 14, 20),
         children: [
-          const Text(
+          Text(
             'Temukan jawaban atas pertanyaan seputar penggunaan CanteenGo.',
-            style: TextStyle(color: Color(0xFF66616B), fontSize: 13),
+            style: TextStyle(color: colorScheme.onSurfaceVariant, fontSize: 13),
           ),
           const SizedBox(height: 12),
           TextField(
@@ -75,13 +74,13 @@ class _HelpPageState extends State<HelpPage> {
             onChanged: (value) => setState(() => _searchQuery = value),
             decoration: InputDecoration(
               hintText: 'Cari pertanyaan atau bantuan...',
-              hintStyle: const TextStyle(
-                color: Color(0xFF77727A),
+              hintStyle: TextStyle(
+                color: colorScheme.onSurfaceVariant,
                 fontSize: 13,
               ),
-              prefixIcon: const Icon(
+              prefixIcon: Icon(
                 Icons.search_rounded,
-                color: Color(0xFF66616B),
+                color: colorScheme.onSurfaceVariant,
                 size: 20,
               ),
               suffixIcon: _searchQuery.isEmpty
@@ -99,10 +98,10 @@ class _HelpPageState extends State<HelpPage> {
             ),
           ),
           const SizedBox(height: 8),
-          const Text(
+          Text(
             'Pertanyaan Umum',
             style: TextStyle(
-              color: Colors.black87,
+              color: colorScheme.onSurface,
               fontSize: 14,
               fontWeight: FontWeight.w600,
             ),
@@ -118,20 +117,24 @@ class _HelpPageState extends State<HelpPage> {
               ),
             )
           else
-            ...filteredQuestions.map(_questionCard),
+            ...filteredQuestions.map(
+              (question) => _questionCard(context, question),
+            ),
         ],
       ),
     );
   }
 
-  Widget _questionCard(_HelpQuestion item) {
+  Widget _questionCard(BuildContext context, _HelpQuestion item) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return Card(
-      color: const Color(0xFFFCFCFC),
+      color: colorScheme.surface,
       elevation: 0,
       margin: const EdgeInsets.only(bottom: 10),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(13),
-        side: const BorderSide(color: Color(0xFFE0E0E0)),
+        side: BorderSide(color: colorScheme.outlineVariant),
       ),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
@@ -145,16 +148,16 @@ class _HelpPageState extends State<HelpPage> {
                 Expanded(
                   child: Text(
                     item.question,
-                    style: const TextStyle(
-                      color: Colors.black87,
+                    style: TextStyle(
+                      color: colorScheme.onSurface,
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
-                const Icon(
+                Icon(
                   Icons.keyboard_arrow_down_rounded,
-                  color: Color(0xFF66616B),
+                  color: colorScheme.onSurfaceVariant,
                   size: 20,
                 ),
               ],
@@ -162,8 +165,8 @@ class _HelpPageState extends State<HelpPage> {
             const SizedBox(height: 8),
             Text(
               item.answer,
-              style: const TextStyle(
-                color: Color(0xFF66616B),
+              style: TextStyle(
+                color: colorScheme.onSurfaceVariant,
                 fontSize: 13,
                 height: 1.4,
               ),

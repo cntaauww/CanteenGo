@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 
 import 'about_page.dart';
+import 'config/api_config.dart';
 import 'help_page.dart';
 import 'mahasiswa_login_page.dart';
 import 'order_history_page.dart';
+import 'student_profile_edit_page.dart';
 import 'staff_login_page.dart';
 import 'services/auth_service.dart';
+import 'services/theme_mode_controller.dart';
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
@@ -16,7 +19,6 @@ class ProfilePage extends StatefulWidget {
 
 class _ProfilePageState extends State<ProfilePage> {
   static const Color purple = Color(0xFF8061C9);
-  static const Color background = Color(0xFFFCFCFC);
 
   Map<String, dynamic>? user;
   bool isLoading = true;
@@ -51,7 +53,11 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   String getUserName() {
-    final name = user?['nama'] ?? user?['name'] ?? user?['nama_lengkap'];
+    final name =
+        user?['nickname'] ??
+        user?['nama'] ??
+        user?['name'] ??
+        user?['nama_lengkap'];
 
     if (name == null || name.toString().trim().isEmpty) {
       return 'Mahasiswa';
@@ -62,6 +68,55 @@ class _ProfilePageState extends State<ProfilePage> {
 
   String getUserEmail() {
     return (user?['email'] ?? 'Email tidak tersedia').toString();
+  }
+
+  String? getProfilePhotoUrl() {
+    final path = user?['profile_photo_path']?.toString();
+    if (path == null || path.isEmpty) return null;
+
+    final uri = Uri.tryParse(path);
+    if (uri != null && uri.hasScheme) return path;
+
+    final relativePath = path.replaceFirst(RegExp(r'^/+'), '');
+    return Uri.parse(ApiConfig.baseUrl)
+        .resolve('/storage/$relativePath')
+        .toString();
+  }
+
+  Widget profileAvatar() {
+    final photoUrl = getProfilePhotoUrl();
+    if (photoUrl == null) {
+      return const Icon(Icons.person_outline_rounded, size: 32, color: purple);
+    }
+
+    return ClipOval(
+      child: Image.network(
+        photoUrl,
+        width: 52,
+        height: 52,
+        fit: BoxFit.cover,
+        errorBuilder: (_, _, _) =>
+            const Icon(Icons.person_outline_rounded, size: 32, color: purple),
+      ),
+    );
+  }
+
+  Future<void> openStudentProfileEditor() async {
+    if (user == null) return;
+
+    final updatedUser = await Navigator.push<Map<String, dynamic>>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => StudentProfileEditPage(
+          user: user!,
+          profilePhotoUrl: getProfilePhotoUrl(),
+        ),
+      ),
+    );
+
+    if (!mounted || updatedUser == null) return;
+
+    setState(() => user = updatedUser);
   }
 
   Future<void> openStudentLogin() async {
@@ -146,20 +201,35 @@ class _ProfilePageState extends State<ProfilePage> {
     }
   }
 
+  Future<void> setDarkMode(bool value) async {
+    try {
+      await ThemeModeScope.of(context).setDarkMode(value);
+    } catch (error) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Pengaturan tema gagal disimpan: $error'),
+          backgroundColor: Colors.redAccent,
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final isLoggedIn = user != null;
+    final colorScheme = Theme.of(context).colorScheme;
+    final isDarkMode = ThemeModeScope.of(context).isDarkMode;
 
     return Scaffold(
-      backgroundColor: background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         title: const Text(
           'Profil CanteenGo',
-          style: TextStyle(color: Colors.black87, fontWeight: FontWeight.w600),
+          style: TextStyle(fontWeight: FontWeight.w600),
         ),
-        backgroundColor: const Color(0xFFFCFCFC),
         elevation: 0,
-        iconTheme: const IconThemeData(color: Colors.black87),
       ),
       body: isLoading
           ? const Center(child: CircularProgressIndicator(color: purple))
@@ -172,24 +242,19 @@ class _ProfilePageState extends State<ProfilePage> {
                     vertical: 14,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF2E8FC),
+                    color: colorScheme.secondaryContainer,
                     borderRadius: BorderRadius.circular(14),
                   ),
                   child: Column(
                     children: [
-                      const Icon(
-                        Icons.person_outline_rounded,
-                        size: 32,
-                        color: purple,
-                      ),
+                      profileAvatar(),
                       const SizedBox(height: 8),
                       Text(
                         isLoggedIn ? getUserName() : 'Mahasiswa',
                         textAlign: TextAlign.center,
                         style: const TextStyle(
-                          fontSize: 16,
+                          fontSize: 18,
                           fontWeight: FontWeight.w600,
-                          color: Colors.black87,
                         ),
                       ),
                       const SizedBox(height: 4),
@@ -198,17 +263,19 @@ class _ProfilePageState extends State<ProfilePage> {
                             ? getUserEmail()
                             : 'Login untuk mengakses akunmu',
                         textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          color: Color(0xFF66616B),
+                        style: TextStyle(
+                          color: colorScheme.onSurfaceVariant,
                           fontSize: 12,
                         ),
                       ),
                       const SizedBox(height: 8),
                       Material(
-                        color: const Color(0xFFE5D2F8),
+                        color: colorScheme.secondaryContainer,
                         borderRadius: BorderRadius.circular(20),
                         child: InkWell(
-                          onTap: isLoggedIn ? null : openStudentLogin,
+                          onTap: isLoggedIn
+                              ? openStudentProfileEditor
+                              : openStudentLogin,
                           borderRadius: BorderRadius.circular(20),
                           child: Padding(
                             padding: const EdgeInsets.symmetric(
@@ -218,7 +285,6 @@ class _ProfilePageState extends State<ProfilePage> {
                             child: Text(
                               isLoggedIn ? 'Akun Mahasiswa' : 'Belum Login',
                               style: const TextStyle(
-                                color: purple,
                                 fontWeight: FontWeight.w600,
                                 fontSize: 12,
                               ),
@@ -244,11 +310,12 @@ class _ProfilePageState extends State<ProfilePage> {
                     icon: Icons.verified_user_rounded,
                     title: 'Akun Mahasiswa',
                     subtitle: getUserEmail(),
-                    onTap: () {},
+                    onTap: openStudentProfileEditor,
                   ),
 
                 _menuItem(
                   icon: Icons.verified_user_outlined,
+
                   title: 'Login Pengelola & Admin',
                   subtitle:
                       'Khusus akun pengelola kantin dan administrator sistem.',
@@ -288,6 +355,41 @@ class _ProfilePageState extends State<ProfilePage> {
                   },
                 ),
 
+                Card(
+                  color: colorScheme.surface,
+                  elevation: 0,
+                  margin: const EdgeInsets.only(bottom: 12),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(13),
+                    side: BorderSide(color: colorScheme.outlineVariant),
+                  ),
+                  child: SwitchListTile.adaptive(
+                    secondary: const Icon(
+                      Icons.dark_mode_outlined,
+                      color: purple,
+                    ),
+                    title: const Text(
+                      'Mode Gelap',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 15,
+                      ),
+                    ),
+                    subtitle: Text(
+                      isDarkMode
+                          ? 'Tampilan gelap aktif'
+                          : 'Tampilan terang aktif',
+                      style: TextStyle(
+                        color: colorScheme.onSurfaceVariant,
+                        fontSize: 12,
+                      ),
+                    ),
+                    value: isDarkMode,
+                    activeThumbColor: purple,
+                    onChanged: setDarkMode,
+                  ),
+                ),
+
                 if (isLoggedIn) ...[
                   const SizedBox(height: 8),
                   _menuItem(
@@ -300,10 +402,13 @@ class _ProfilePageState extends State<ProfilePage> {
 
                 const SizedBox(height: 8),
 
-                const Center(
+                Center(
                   child: Text(
                     'CanteenGo • Pesan dengan praktis',
-                    style: TextStyle(fontSize: 12, color: Color(0xFF9B90AE)),
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: colorScheme.onSurfaceVariant,
+                    ),
                   ),
                 ),
               ],
@@ -311,19 +416,21 @@ class _ProfilePageState extends State<ProfilePage> {
     );
   }
 
-  static Widget _menuItem({
+  Widget _menuItem({
     required IconData icon,
     required String title,
     String? subtitle,
     required VoidCallback onTap,
   }) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return Card(
-      color: const Color(0xFFFCFCFC),
+      color: colorScheme.surface,
       elevation: 0,
       margin: const EdgeInsets.only(bottom: 12),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(13),
-        side: const BorderSide(color: Color(0xFFE0E0E0)),
+        side: BorderSide(color: colorScheme.outlineVariant),
       ),
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -331,21 +438,20 @@ class _ProfilePageState extends State<ProfilePage> {
         leading: Icon(icon, color: purple, size: 20),
         title: Text(
           title,
-          style: const TextStyle(
-            fontWeight: FontWeight.w600,
-            color: Colors.black87,
-            fontSize: 15,
-          ),
+          style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
         ),
         subtitle: subtitle == null
             ? null
             : Text(
                 subtitle,
-                style: const TextStyle(color: Color(0xFF66616B), fontSize: 12),
+                style: TextStyle(
+                  color: colorScheme.onSurfaceVariant,
+                  fontSize: 12,
+                ),
               ),
-        trailing: const Icon(
+        trailing: Icon(
           Icons.chevron_right_rounded,
-          color: Colors.black87,
+          color: colorScheme.onSurface,
           size: 20,
         ),
         onTap: onTap,

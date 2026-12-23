@@ -132,9 +132,8 @@ class _AdminOrdersPageState extends State<AdminOrdersPage> {
     final visibleOrders = filteredOrders;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFAF8FF),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: const Color(0xFFFAF8FF),
         elevation: 0,
         foregroundColor: const Color(0xFF7153A6),
         title: const Text(

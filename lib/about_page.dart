@@ -4,20 +4,19 @@ class AboutPage extends StatelessWidget {
   const AboutPage({super.key});
 
   static const Color purple = Color(0xFF8061C9);
-  static const Color muted = Color(0xFF66616B);
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return Scaffold(
-      backgroundColor: const Color(0xFFFCFCFC),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         title: const Text(
           'Tentang Aplikasi',
-          style: TextStyle(color: Colors.black87, fontWeight: FontWeight.w600),
+          style: TextStyle(fontWeight: FontWeight.w600),
         ),
-        backgroundColor: const Color(0xFFFCFCFC),
         elevation: 0,
-        iconTheme: const IconThemeData(color: Colors.black87),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(14, 8, 14, 20),
@@ -30,7 +29,7 @@ class AboutPage extends StatelessWidget {
                   width: 76,
                   height: 76,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF2E8FC),
+                    color: colorScheme.secondaryContainer,
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: const Icon(
@@ -49,51 +48,62 @@ class AboutPage extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 4),
-                const Text(
+                Text(
                   'Versi 1.0.0',
-                  style: TextStyle(color: muted, fontSize: 12),
+                  style: TextStyle(
+                    color: colorScheme.onSurfaceVariant,
+                    fontSize: 12,
+                  ),
                 ),
                 const SizedBox(height: 10),
-                const Text(
+                Text(
                   'Pesan Makanan, Tanpa Antre!',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: Colors.black87,
+                    color: colorScheme.onSurface,
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
                 const SizedBox(height: 8),
-                const Text(
+                Text(
                   'Solusi pemesanan makanan dan minuman kantin kampus yang mudah, cepat, dan praktis.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: muted, fontSize: 13, height: 1.4),
+                  style: TextStyle(
+                    color: colorScheme.onSurfaceVariant,
+                    fontSize: 13,
+                    height: 1.4,
+                  ),
                 ),
               ],
             ),
           ),
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 18),
-            child: Divider(color: Color(0xFFE9E9E9)),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 18),
+            child: Divider(color: colorScheme.outlineVariant),
           ),
-          const Text(
+          Text(
             'Tentang CanteenGo',
             style: TextStyle(
-              color: Colors.black87,
+              color: colorScheme.onSurface,
               fontSize: 14,
               fontWeight: FontWeight.w600,
             ),
           ),
           const SizedBox(height: 10),
-          const Text(
+          Text(
             'CanteenGo merupakan aplikasi pemesanan makanan dan minuman di lingkungan kantin kampus yang dirancang untuk memudahkan mahasiswa melakukan pemesanan tanpa harus mengantre secara langsung.',
-            style: TextStyle(color: muted, fontSize: 13, height: 1.45),
+            style: TextStyle(
+              color: colorScheme.onSurfaceVariant,
+              fontSize: 13,
+              height: 1.45,
+            ),
           ),
           const SizedBox(height: 16),
-          const Text(
+          Text(
             'Fitur Utama',
             style: TextStyle(
-              color: Colors.black87,
+              color: colorScheme.onSurface,
               fontSize: 14,
               fontWeight: FontWeight.w600,
             ),
@@ -119,14 +129,17 @@ class AboutPage extends StatelessWidget {
             title: 'Administrasi Sistem',
             description: 'Mendukung pengelolaan dan administrasi aplikasi.',
           ),
-          const Padding(
-            padding: EdgeInsets.only(top: 8, bottom: 12),
-            child: Divider(color: Color(0xFFE9E9E9)),
+          Padding(
+            padding: const EdgeInsets.only(top: 8, bottom: 12),
+            child: Divider(color: colorScheme.outlineVariant),
           ),
           Center(
             child: Text(
               'CanteenGo © ${DateTime.now().year}',
-              style: const TextStyle(color: muted, fontSize: 12),
+              style: TextStyle(
+                color: colorScheme.onSurfaceVariant,
+                fontSize: 12,
+              ),
             ),
           ),
         ],
@@ -148,6 +161,8 @@ class _FeatureItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 7),
       child: Row(
@@ -161,8 +176,8 @@ class _FeatureItem extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
-                    color: Colors.black87,
+                  style: TextStyle(
+                    color: colorScheme.onSurface,
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
                   ),
@@ -170,7 +185,10 @@ class _FeatureItem extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   description,
-                  style: const TextStyle(color: AboutPage.muted, fontSize: 12),
+                  style: TextStyle(
+                    color: colorScheme.onSurfaceVariant,
+                    fontSize: 12,
+                  ),
                 ),
               ],
             ),

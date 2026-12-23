@@ -13,7 +13,6 @@ class OrderHistoryPage extends StatefulWidget {
 class _OrderHistoryPageState extends State<OrderHistoryPage> {
   static const Color purple = Color(0xFF8061C9);
   static const Color darkPurple = Color(0xFF40305F);
-  static const Color background = Color(0xFFFAF8FF);
 
   bool isLoading = true;
   String? errorMessage;
@@ -123,15 +122,13 @@ class _OrderHistoryPageState extends State<OrderHistoryPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         title: const Text(
           'Riwayat Pesanan',
-          style: TextStyle(color: darkPurple, fontWeight: FontWeight.bold),
+          style: TextStyle(fontWeight: FontWeight.bold),
         ),
-        backgroundColor: background,
         surfaceTintColor: Colors.transparent,
-        iconTheme: const IconThemeData(color: darkPurple),
         actions: [
           IconButton(
             onPressed: isLoading ? null : loadOrders,
@@ -161,6 +158,8 @@ class _OrderHistoryPageState extends State<OrderHistoryPage> {
   }
 
   Widget _buildError() {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
@@ -169,10 +168,10 @@ class _OrderHistoryPageState extends State<OrderHistoryPage> {
           children: [
             const Icon(Icons.cloud_off_outlined, size: 56, color: purple),
             const SizedBox(height: 12),
-            const Text(
+            Text(
               'Riwayat belum bisa dimuat',
               style: TextStyle(
-                color: darkPurple,
+                color: colorScheme.onSurface,
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
               ),
@@ -193,9 +192,11 @@ class _OrderHistoryPageState extends State<OrderHistoryPage> {
   }
 
   Widget _buildEmpty() {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
-      children: const [
+      children: [
         SizedBox(height: 130),
         Icon(Icons.receipt_long_outlined, size: 64, color: purple),
         SizedBox(height: 14),
@@ -203,7 +204,7 @@ class _OrderHistoryPageState extends State<OrderHistoryPage> {
           child: Text(
             'Belum ada riwayat pesanan',
             style: TextStyle(
-              color: darkPurple,
+              color: colorScheme.onSurface,
               fontSize: 17,
               fontWeight: FontWeight.bold,
             ),
@@ -213,7 +214,7 @@ class _OrderHistoryPageState extends State<OrderHistoryPage> {
         Center(
           child: Text(
             'Pesanan yang kamu buat akan muncul di sini.',
-            style: TextStyle(color: Colors.black54),
+            style: TextStyle(color: colorScheme.onSurfaceVariant),
           ),
         ),
       ],
@@ -221,6 +222,7 @@ class _OrderHistoryPageState extends State<OrderHistoryPage> {
   }
 
   Widget _buildOrderCard(Map<String, dynamic> order) {
+    final colorScheme = Theme.of(context).colorScheme;
     final code = order['kode_pesanan']?.toString() ?? '-';
     final status = statusLabel(order['status_pesanan']);
     final items = order['items'] is List ? order['items'] as List : const [];
@@ -228,22 +230,22 @@ class _OrderHistoryPageState extends State<OrderHistoryPage> {
     final canteen = canteenName(order['nomor_kantin']);
 
     return Card(
-      color: Colors.white,
+      color: colorScheme.surface,
       elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(17),
-        side: const BorderSide(color: Color(0xFFEDE6F7)),
+        side: BorderSide(color: colorScheme.outlineVariant),
       ),
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        leading: const CircleAvatar(
-          backgroundColor: Color(0xFFF0EBFF),
+        leading: CircleAvatar(
+          backgroundColor: colorScheme.secondaryContainer,
           child: Icon(Icons.receipt_long_rounded, color: purple),
         ),
         title: Text(
           code,
-          style: const TextStyle(
-            color: darkPurple,
+          style: TextStyle(
+            color: colorScheme.onSurface,
             fontWeight: FontWeight.bold,
           ),
         ),

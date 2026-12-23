@@ -32,7 +32,6 @@ class _MahasiswaLoginPageState extends State<MahasiswaLoginPage> {
 
   static const Color lavender = Color(0xFF9B7DD4);
   static const Color darkPurple = Color(0xFF65469B);
-  static const Color background = Color(0xFFF9F7FF);
 
   @override
   void dispose() {
@@ -191,10 +190,8 @@ class _MahasiswaLoginPageState extends State<MahasiswaLoginPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: background,
-        foregroundColor: darkPurple,
         elevation: 0,
         title: const Text(
           'Login Mahasiswa',

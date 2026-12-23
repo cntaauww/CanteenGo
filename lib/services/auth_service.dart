@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
+import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../config/api_config.dart';
@@ -214,6 +215,76 @@ class AuthService {
     } on FormatException {
       throw Exception('Respons profil dari server tidak dapat dibaca.');
     }
+  }
+
+  Future<Map<String, dynamic>> updateStudentProfile({
+    String? nickname,
+    XFile? avatar,
+  }) async {
+    final token = await getToken(role: 'mahasiswa');
+    if (token == null || token.isEmpty) {
+      throw Exception('Kamu belum login.');
+    }
+
+    if (nickname == null && avatar == null) {
+      throw Exception('Tidak ada perubahan profil untuk disimpan.');
+    }
+
+    final request =
+        http.MultipartRequest('POST', Uri.parse('${ApiConfig.baseUrl}/profile'))
+          ..headers.addAll({
+            'Accept': 'application/json',
+            'Authorization': 'Bearer $token',
+          });
+
+    if (nickname != null) {
+      request.fields['nickname'] = nickname.trim();
+    }
+
+    if (avatar != null) {
+      request.files.add(
+        http.MultipartFile.fromBytes(
+          'avatar',
+          await avatar.readAsBytes(),
+          filename: avatar.name,
+        ),
+      );
+    }
+
+    final streamedResponse = await request.send();
+    final response = await http.Response.fromStream(streamedResponse);
+
+    dynamic decoded;
+    try {
+      decoded = jsonDecode(response.body);
+    } on FormatException {
+      throw Exception('Respons server tidak dapat dibaca.');
+    }
+
+    if (decoded is! Map<String, dynamic>) {
+      throw Exception('Respons profil dari server tidak valid.');
+    }
+
+    if (response.statusCode == 401 || response.statusCode == 403) {
+      await clearToken(role: 'mahasiswa');
+    }
+
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw Exception(
+        decoded['message']?.toString() ??
+            'Profil gagal diperbarui. Silakan coba kembali.',
+      );
+    }
+
+    final data = decoded['data'];
+    if (data is! Map<String, dynamic>) {
+      throw Exception('Data profil yang diperbarui tidak ditemukan.');
+    }
+
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_userKeyForRole('mahasiswa'), jsonEncode(data));
+
+    return data;
   }
 
   // Logout dari Laravel dan hapus data login lokal.

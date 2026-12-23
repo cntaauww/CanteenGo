@@ -210,9 +210,8 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
         .length;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFAF8FF),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: const Color(0xFFFAF8FF),
         elevation: 0,
         foregroundColor: darkPurple,
         title: const Text(

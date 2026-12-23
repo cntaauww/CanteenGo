@@ -6,13 +6,13 @@ class RoleSelectionPage extends StatelessWidget {
   const RoleSelectionPage({super.key});
 
   static const Color purple = Color(0xFF8061C9);
-  static const Color darkPurple = Color(0xFF40305F);
-  static const Color background = Color(0xFFFAF8FF);
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return Scaffold(
-      backgroundColor: background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -40,13 +40,13 @@ class RoleSelectionPage extends StatelessWidget {
 
                 const SizedBox(height: 24),
 
-                const Text(
+                Text(
                   'CanteenGo',
                   style: TextStyle(
                     fontSize: 36,
                     fontWeight: FontWeight.w800,
                     letterSpacing: -1,
-                    color: darkPurple,
+                    color: colorScheme.onSurface,
                   ),
                 ),
 
@@ -64,13 +64,13 @@ class RoleSelectionPage extends StatelessWidget {
 
                 const SizedBox(height: 18),
 
-                const Text(
+                Text(
                   'Pesan makanan kantin kampus dengan mudah.',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 13,
                     height: 1.6,
-                    color: Color(0xFF76698D),
+                    color: colorScheme.onSurfaceVariant,
                   ),
                 ),
 
@@ -109,8 +109,8 @@ class RoleSelectionPage extends StatelessWidget {
 
                 const SizedBox(height: 45),
 
-                const Divider(
-                  color: Color(0xFFE5DDF4),
+                Divider(
+                  color: colorScheme.outlineVariant,
                   indent: 35,
                   endIndent: 35,
                 ),
@@ -128,9 +128,12 @@ class RoleSelectionPage extends StatelessWidget {
 
                 const SizedBox(height: 5),
 
-                const Text(
+                Text(
                   'Mudah • Cepat • Efisien',
-                  style: TextStyle(color: Color(0xFF9B90AE), fontSize: 12),
+                  style: TextStyle(
+                    color: colorScheme.onSurfaceVariant,
+                    fontSize: 12,
+                  ),
                 ),
               ],
             ),

@@ -232,6 +232,7 @@ class MenuStore extends ChangeNotifier {
       );
 
       final localMenus = _menus.putIfAbsent(canteenId, () => []);
+      final serverBackedMenus = <Map<String, dynamic>>[];
 
       for (final serverMenu in serverMenus) {
         final name = serverMenu['nama_menu']?.toString().trim() ?? '';
@@ -239,53 +240,44 @@ class MenuStore extends ChangeNotifier {
 
         if (name.isEmpty || serverId <= 0) continue;
 
-        final index = localMenus.indexWhere(
-          (menu) => _normalizeName(menu['name']) == _normalizeName(name),
-        );
+        Map<String, dynamic>? localMenu;
+        for (final menu in localMenus) {
+          if (_normalizeName(menu['name']) == _normalizeName(name)) {
+            localMenu = menu;
+            break;
+          }
+        }
 
         final price = _toInt(serverMenu['harga']);
         final stock = _toInt(serverMenu['stok']);
         final available = _toBool(serverMenu['tersedia'], fallback: stock > 0);
 
-        if (index >= 0) {
-          // Pertahankan gambar, ikon, dan properti lokal lainnya.
-          localMenus[index] = {
-            ...localMenus[index],
-            'name': name,
-            'price': price,
-            'stock': stock,
-            'available': available,
-            'description':
-                serverMenu['deskripsi']?.toString() ??
-                localMenus[index]['description'] ??
-                '',
-            'image':
-                _serverImageUrl(serverMenu['foto']) ??
-                localMenus[index]['image'] ??
-                '',
-            'serverId': serverId,
-          };
-        } else {
-          // Menu baru dari Laravel tetap ditampilkan.
-          localMenus.add({
-            'name': name,
-            'price': price,
-            'stock': stock,
-            'available': available,
-            'description': serverMenu['deskripsi']?.toString() ?? '',
-            'icon': canteenId == 'nasi'
-                ? '🍚'
-                : canteenId == 'minuman'
-                ? '🥤'
-                : '🍜',
-            'image':
-                _serverImageUrl(serverMenu['foto']) ??
-                (canteenId == 'bakso' ? 'assets/images/bakso.jpg' : ''),
-            'serverId': serverId,
-          });
-        }
+        serverBackedMenus.add({
+          ...?localMenu,
+          'name': name,
+          'price': price,
+          'stock': stock,
+          'available': available,
+          'description':
+              serverMenu['deskripsi']?.toString() ??
+              localMenu?['description'] ??
+              '',
+          'icon':
+              localMenu?['icon']?.toString() ??
+              (canteenId == 'nasi'
+                  ? '🍚'
+                  : canteenId == 'minuman'
+                  ? '🥤'
+                  : '🍜'),
+          'image':
+              _serverImageUrl(serverMenu['foto']) ??
+              localMenu?['image']?.toString() ??
+              (canteenId == 'bakso' ? 'assets/images/bakso.jpg' : ''),
+          'serverId': serverId,
+        });
       }
 
+      _menus[canteenId] = serverBackedMenus;
       _loadedCanteens.add(canteenId);
 
       debugPrint(

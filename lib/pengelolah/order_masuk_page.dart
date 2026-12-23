@@ -22,8 +22,6 @@ class OrderMasukPage extends StatefulWidget {
 class _OrderMasukPageState extends State<OrderMasukPage> {
   static const Color purple = Color(0xFF9B7DD4);
   static const Color darkPurple = Color(0xFF4A3B63);
-  static const Color background = Color(0xFFF9F7FF);
-
   bool isLoading = true;
   String? errorMessage;
 
@@ -256,11 +254,11 @@ class _OrderMasukPageState extends State<OrderMasukPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: widget.embedded
           ? null
           : AppBar(
-              backgroundColor: background,
+              backgroundColor: Theme.of(context).scaffoldBackgroundColor,
               surfaceTintColor: Colors.transparent,
               elevation: 0,
               title: Text(

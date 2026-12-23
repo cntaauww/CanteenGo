@@ -21,8 +21,6 @@ class _PengelolaDashboardPageState extends State<PengelolaDashboardPage> {
 
   static const Color darkPurple = Color(0xFF4A3B63);
 
-  static const Color background = Color(0xFFFFF8FC);
-
   final MenuStore menuStore = MenuStore.instance;
 
   int selectedIndex = 0;
@@ -125,7 +123,7 @@ class _PengelolaDashboardPageState extends State<PengelolaDashboardPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
 
       appBar: AppBar(
         backgroundColor: Colors.white,

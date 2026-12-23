@@ -22,7 +22,6 @@ class AdminSystemDashboardPage extends StatefulWidget {
 class _AdminSystemDashboardPageState extends State<AdminSystemDashboardPage> {
   static const Color purple = Color(0xFF9B7DD4);
   static const Color darkPurple = Color(0xFF7153A6);
-  static const Color background = Color(0xFFFAF8FF);
 
   late Future<Map<String, dynamic>> _dashboardFuture;
 
@@ -107,10 +106,9 @@ class _AdminSystemDashboardPageState extends State<AdminSystemDashboardPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         automaticallyImplyLeading: false,
-        backgroundColor: background,
         elevation: 0,
         title: const Row(
           children: [

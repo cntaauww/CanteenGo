@@ -23,7 +23,6 @@ class CheckoutPage extends StatefulWidget {
   static const Color purple = Color(0xFF9B7DD4);
   static const Color darkPurple = Color(0xFF4A3B63);
   static const Color lilac = Color(0xFFE9DDF8);
-  static const Color background = Color(0xFFFFF8FC);
 
   @override
   State<CheckoutPage> createState() => _CheckoutPageState();
@@ -33,7 +32,6 @@ class _CheckoutPageState extends State<CheckoutPage> {
   static const Color purple = CheckoutPage.purple;
   static const Color darkPurple = CheckoutPage.darkPurple;
   static const Color lilac = CheckoutPage.lilac;
-  static const Color background = CheckoutPage.background;
 
   String selectedServingType = 'dine_in';
   bool isCreatingOrder = false;
@@ -242,9 +240,9 @@ class _CheckoutPageState extends State<CheckoutPage> {
         .toList();
 
     return Scaffold(
-      backgroundColor: background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: background,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         title: const Text(
@@ -733,9 +731,9 @@ class OrderSuccessPage extends StatelessWidget {
     final items = menus.where((menu) => (cart[menu['name']] ?? 0) > 0).toList();
 
     return Scaffold(
-      backgroundColor: background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: background,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         title: const Text(

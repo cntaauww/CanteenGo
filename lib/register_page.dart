@@ -139,10 +139,8 @@ class _RegisterPageState extends State<RegisterPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF9F7FF),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: const Color(0xFFF9F7FF),
-        foregroundColor: darkPurple,
         elevation: 0,
         title: const Text(
           'Buat Akun Mahasiswa',

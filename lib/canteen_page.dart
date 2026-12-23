@@ -7,13 +7,13 @@ class CanteenPage extends StatelessWidget {
 
   static const Color lilac = Color(0xFF9B7DD4);
   static const Color darkLilac = Color(0xFF7153A6);
-  static const Color softPink = Color(0xFFFFEAF3);
-  static const Color background = Color(0xFFFAF8FF);
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return Scaffold(
-      backgroundColor: background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(22),
@@ -39,7 +39,7 @@ class CanteenPage extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 12),
-                  const Column(
+                  Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
@@ -47,12 +47,15 @@ class CanteenPage extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 24,
                           fontWeight: FontWeight.bold,
-                          color: darkLilac,
+                          color: colorScheme.onSurface,
                         ),
                       ),
                       Text(
                         'Pesan mudah, makan nyaman',
-                        style: TextStyle(fontSize: 12, color: Colors.black54),
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: colorScheme.onSurfaceVariant,
+                        ),
                       ),
                     ],
                   ),
@@ -100,18 +103,21 @@ class CanteenPage extends StatelessWidget {
 
               const SizedBox(height: 28),
 
-              const Text(
+              Text(
                 'Pilih Kantin',
                 style: TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF332745),
+                  color: colorScheme.onSurface,
                 ),
               ),
               const SizedBox(height: 6),
-              const Text(
+              Text(
                 'Mau makan atau minum apa hari ini?',
-                style: TextStyle(fontSize: 13, color: Colors.black54),
+                style: TextStyle(
+                  fontSize: 13,
+                  color: colorScheme.onSurfaceVariant,
+                ),
               ),
 
               const SizedBox(height: 18),
@@ -152,7 +158,10 @@ class CanteenPage extends StatelessWidget {
               Center(
                 child: Text(
                   'CanteenGo • Pesan dengan praktis ✨',
-                  style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ),
             ],
@@ -170,8 +179,10 @@ class CanteenPage extends StatelessWidget {
     required IconData icon,
     required Color color,
   }) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return Material(
-      color: Colors.white,
+      color: colorScheme.surface,
       borderRadius: BorderRadius.circular(22),
       child: InkWell(
         borderRadius: BorderRadius.circular(22),
@@ -185,7 +196,7 @@ class CanteenPage extends StatelessWidget {
           padding: const EdgeInsets.all(17),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(22),
-            border: Border.all(color: const Color(0xFFEDE6F7)),
+            border: Border.all(color: colorScheme.outlineVariant),
             boxShadow: [
               BoxShadow(
                 color: lilac.withValues(alpha: 0.07),
@@ -212,28 +223,28 @@ class CanteenPage extends StatelessWidget {
                   children: [
                     Text(
                       title,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF332745),
+                        color: colorScheme.onSurface,
                       ),
                     ),
                     const SizedBox(height: 6),
                     Text(
                       description,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
-                        color: Colors.black54,
+                        color: colorScheme.onSurfaceVariant,
                         height: 1.4,
                       ),
                     ),
                     const SizedBox(height: 8),
-                    const Text(
+                    Text(
                       'Lihat menu',
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        color: darkLilac,
+                        color: colorScheme.primary,
                       ),
                     ),
                   ],

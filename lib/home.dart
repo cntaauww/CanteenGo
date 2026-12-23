@@ -29,8 +29,6 @@ class _HomePageState extends State<HomePage> {
 
   static const Color darkPurple = Color(0xFF4A3B63);
 
-  static const Color background = Color(0xFFFFF8FC);
-
   final MenuStore menuStore = MenuStore.instance;
 
   int selectedIndex = 0;
@@ -148,23 +146,27 @@ class _HomePageState extends State<HomePage> {
   // yang sebelumnya menerima harga seperti "Rp13.000".
 
   List<Map<String, dynamic>> get menus {
-    return menuStore.getMenus(canteenId).map((item) {
-      final menu = Map<String, dynamic>.from(item);
+    return menuStore
+        .getMenus(canteenId)
+        .where((item) => _toInt(item['serverId']) > 0)
+        .map((item) {
+          final menu = Map<String, dynamic>.from(item);
 
-      final dynamic rawPrice = menu['price'];
+          final dynamic rawPrice = menu['price'];
 
-      menu['price'] = _formatPrice(rawPrice);
+          menu['price'] = _formatPrice(rawPrice);
 
-      menu['stock'] = _toInt(menu['stock']);
+          menu['stock'] = _toInt(menu['stock']);
 
-      menu['available'] = menu['available'] != false;
+          menu['available'] = menu['available'] != false;
 
-      menu['icon'] = menu['icon']?.toString() ?? '🍽️';
+          menu['icon'] = menu['icon']?.toString() ?? '🍽️';
 
-      menu['image'] = menu['image']?.toString() ?? '';
+          menu['image'] = menu['image']?.toString() ?? '';
 
-      return menu;
-    }).toList();
+          return menu;
+        })
+        .toList();
   }
 
   int _toInt(dynamic value) {
@@ -305,8 +307,10 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return Scaffold(
-      backgroundColor: background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
 
       body: SafeArea(
         child: SingleChildScrollView(
@@ -347,7 +351,7 @@ class _HomePageState extends State<HomePage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
 
                       children: [
-                        const Text(
+                        Text(
                           'CanteenGo',
 
                           style: TextStyle(
@@ -355,17 +359,17 @@ class _HomePageState extends State<HomePage> {
 
                             fontWeight: FontWeight.bold,
 
-                            color: darkPurple,
+                            color: colorScheme.onSurface,
                           ),
                         ),
 
                         Text(
                           canteenName,
 
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
 
-                            color: Color(0xFF8B7D9E),
+                            color: colorScheme.onSurfaceVariant,
                           ),
                         ),
                       ],
@@ -413,7 +417,7 @@ class _HomePageState extends State<HomePage> {
 
                 child: Row(
                   children: [
-                    const Expanded(
+                    Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
 
@@ -426,13 +430,13 @@ class _HomePageState extends State<HomePage> {
 
                               fontWeight: FontWeight.bold,
 
-                              color: darkPurple,
+                              color: colorScheme.onSurface,
                             ),
                           ),
 
-                          SizedBox(height: 9),
+                          const SizedBox(height: 9),
 
-                          Text(
+                          const Text(
                             'Pilih makanan favoritmu dan pesan dengan mudah!',
 
                             style: TextStyle(
@@ -465,7 +469,7 @@ class _HomePageState extends State<HomePage> {
               // PENCARIAN MENU
               Container(
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: colorScheme.surface,
 
                   borderRadius: BorderRadius.circular(18),
 
@@ -492,8 +496,8 @@ class _HomePageState extends State<HomePage> {
                   decoration: InputDecoration(
                     hintText: 'Cari menu di $canteenName...',
 
-                    hintStyle: const TextStyle(
-                      color: Color(0xFFAA9DB6),
+                    hintStyle: TextStyle(
+                      color: colorScheme.onSurfaceVariant,
 
                       fontSize: 13,
                     ),
@@ -526,7 +530,7 @@ class _HomePageState extends State<HomePage> {
               // JUDUL MENU
               Row(
                 children: [
-                  const Expanded(
+                  Expanded(
                     child: Text(
                       'Menu Tersedia',
 
@@ -535,7 +539,7 @@ class _HomePageState extends State<HomePage> {
 
                         fontWeight: FontWeight.bold,
 
-                        color: darkPurple,
+                        color: colorScheme.onSurface,
                       ),
                     ),
                   ),
@@ -548,7 +552,7 @@ class _HomePageState extends State<HomePage> {
                     ),
 
                     decoration: BoxDecoration(
-                      color: lilac,
+                      color: colorScheme.secondaryContainer,
 
                       borderRadius: BorderRadius.circular(20),
                     ),
@@ -556,12 +560,12 @@ class _HomePageState extends State<HomePage> {
                     child: Text(
                       '${filteredMenus.length} menu',
 
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
 
                         fontWeight: FontWeight.w600,
 
-                        color: darkPurple,
+                        color: colorScheme.onSecondaryContainer,
                       ),
                     ),
                   ),
@@ -573,7 +577,10 @@ class _HomePageState extends State<HomePage> {
               Text(
                 'Yuk, pilih menu favoritmu!',
 
-                style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
+                style: TextStyle(
+                  fontSize: 13,
+                  color: colorScheme.onSurfaceVariant,
+                ),
               ),
 
               const SizedBox(height: 18),
@@ -585,12 +592,12 @@ class _HomePageState extends State<HomePage> {
                   padding: const EdgeInsets.all(28),
 
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: colorScheme.surface,
 
                     borderRadius: BorderRadius.circular(22),
                   ),
 
-                  child: const Column(
+                  child: Column(
                     children: [
                       Icon(Icons.search_off_rounded, size: 45, color: purple),
 
@@ -602,7 +609,7 @@ class _HomePageState extends State<HomePage> {
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
 
-                          color: darkPurple,
+                          color: colorScheme.onSurface,
                         ),
                       ),
 
@@ -611,7 +618,7 @@ class _HomePageState extends State<HomePage> {
                       Text(
                         'Coba cari dengan kata lain.',
 
-                        style: TextStyle(color: Colors.grey),
+                        style: TextStyle(color: colorScheme.onSurfaceVariant),
                       ),
                     ],
                   ),
@@ -625,9 +632,9 @@ class _HomePageState extends State<HomePage> {
 
       // NAVIGASI BAWAH
       bottomNavigationBar: NavigationBar(
-        backgroundColor: Colors.white,
+        backgroundColor: colorScheme.surface,
 
-        indicatorColor: lilac,
+        indicatorColor: colorScheme.secondaryContainer,
 
         selectedIndex: selectedIndex,
 
@@ -695,6 +702,7 @@ class _HomePageState extends State<HomePage> {
   // KARTU MENU
 
   Widget _menuCard(Map<String, dynamic> menu) {
+    final colorScheme = Theme.of(context).colorScheme;
     final String menuName = menu['name'].toString();
 
     final int quantity = cart[menuName] ?? 0;
@@ -717,11 +725,11 @@ class _HomePageState extends State<HomePage> {
       padding: const EdgeInsets.all(13),
 
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colorScheme.surface,
 
         borderRadius: BorderRadius.circular(23),
 
-        border: Border.all(color: const Color(0xFFF0E5F5)),
+        border: Border.all(color: colorScheme.outlineVariant),
 
         boxShadow: [
           BoxShadow(
@@ -779,12 +787,12 @@ class _HomePageState extends State<HomePage> {
                 Text(
                   menuName,
 
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 15,
 
                     fontWeight: FontWeight.bold,
 
-                    color: darkPurple,
+                    color: colorScheme.onSurface,
                   ),
                 ),
 
@@ -794,7 +802,10 @@ class _HomePageState extends State<HomePage> {
                     menu['description'].toString(),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 11, color: Colors.black54),
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: colorScheme.onSurfaceVariant,
+                    ),
                   ),
                 ],
 
@@ -803,7 +814,7 @@ class _HomePageState extends State<HomePage> {
                 Text(
                   menu['price'].toString(),
 
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 16,
 
                     fontWeight: FontWeight.bold,
@@ -824,7 +835,7 @@ class _HomePageState extends State<HomePage> {
                   decoration: BoxDecoration(
                     color: isOutOfStock
                         ? const Color(0xFFFFE5E5)
-                        : const Color(0xFFF0E9FC),
+                        : colorScheme.secondaryContainer,
 
                     borderRadius: BorderRadius.circular(20),
                   ),
@@ -841,7 +852,9 @@ class _HomePageState extends State<HomePage> {
 
                       fontWeight: FontWeight.w600,
 
-                      color: isOutOfStock ? Colors.red.shade700 : darkPurple,
+                      color: isOutOfStock
+                          ? Colors.red.shade700
+                          : colorScheme.onSecondaryContainer,
                     ),
                   ),
                 ),
@@ -873,11 +886,11 @@ class _HomePageState extends State<HomePage> {
           else
             Container(
               decoration: BoxDecoration(
-                color: const Color(0xFFFFF0F6),
+                color: colorScheme.secondaryContainer,
 
                 borderRadius: BorderRadius.circular(15),
 
-                border: Border.all(color: const Color(0xFFF6D3E3)),
+                border: Border.all(color: colorScheme.outlineVariant),
               ),
 
               child: Column(
@@ -911,12 +924,12 @@ class _HomePageState extends State<HomePage> {
                   Text(
                     '$quantity',
 
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 15,
 
                       fontWeight: FontWeight.bold,
 
-                      color: darkPurple,
+                      color: colorScheme.onSurface,
                     ),
                   ),
 
@@ -933,7 +946,10 @@ class _HomePageState extends State<HomePage> {
 
                     onPressed: () => decreaseQuantity(menuName),
 
-                    icon: const Icon(Icons.remove_rounded, color: darkPurple),
+                    icon: Icon(
+                      Icons.remove_rounded,
+                      color: colorScheme.onSurface,
+                    ),
                   ),
                 ],
               ),

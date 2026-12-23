@@ -13,7 +13,6 @@ class AdminLoginPage extends StatefulWidget {
 class _AdminLoginPageState extends State<AdminLoginPage> {
   static const Color purple = Color(0xFF9B7DD4);
   static const Color darkPurple = Color(0xFF7153A6);
-  static const Color background = Color(0xFFFAF8FF);
 
   final emailController = TextEditingController();
   final passwordController = TextEditingController();
@@ -84,13 +83,12 @@ class _AdminLoginPageState extends State<AdminLoginPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         title: const Text(
           'Login Admin Sistem',
           style: TextStyle(color: darkPurple, fontWeight: FontWeight.bold),
         ),
-        backgroundColor: background,
         iconTheme: const IconThemeData(color: darkPurple),
         elevation: 0,
       ),

@@ -15,8 +15,6 @@ class PengelolaLoginPage extends StatefulWidget {
 class _PengelolaLoginPageState extends State<PengelolaLoginPage> {
   static const Color purple = Color(0xFF8061C9);
   static const Color darkPurple = Color(0xFF40305F);
-  static const Color background = Color(0xFFFAF8FF);
-
   final emailController = TextEditingController();
   final passwordController = TextEditingController();
 
@@ -139,7 +137,7 @@ class _PengelolaLoginPageState extends State<PengelolaLoginPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         title: Text(
           'Login $canteenName',
@@ -148,7 +146,6 @@ class _PengelolaLoginPageState extends State<PengelolaLoginPage> {
             fontWeight: FontWeight.bold,
           ),
         ),
-        backgroundColor: background,
         elevation: 0,
         iconTheme: const IconThemeData(color: purple),
       ),
